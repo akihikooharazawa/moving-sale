@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moving Out Sale</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: sans-serif; background: #FAF9F6; color: #2D2A20; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+const PRODUCTS = [
+  { id: 1, name: "Dinner Set", price: 30, category: "Kitchen", img: "https://picsum.photos/seed/dinnerSet/300/300" },
+  { id: 2, name: "4 Drinking Glasses", price: 20, category: "Kitchen", img: "https://picsum.photos/seed/glasses/300/300" },
+  { id: 3, name: "30pc Silverware Set", price: 7, category: "Kitchen", img: "https://picsum.photos/seed/silverware/300/300" },
+  { id: 4, name: "Breakfast Table", price: 5, category: "Kitchen", img: "https://picsum.photos/seed/bfastTable/300/300" },
+  { id: 5, name: "Fruits/Potato/Onion Holder", price: 3, category: "Kitchen", img: "https://picsum.photos/seed/fruitHolder/300/300" },
+  { id: 6, name: "Bed Frame", price: 80, category: "Bedroom", img: "https://picsum.photos/seed/bedframe/300/300" },
+  { id: 7, name: "Pillow Set", price: 15, category: "Bedroom", img: "https://picsum.photos/seed/pillows/300/300" },
+  { id: 8, name: "Wardrobe", price: 50, category: "Bedroom", img: "https://picsum.photos/seed/wardrobe/300/300" },
+  { id: 9, name: "Bath Mat", price: 8, category: "Bathroom", img: "https://picsum.photos/seed/bathmat/300/300" },
+  { id: 10, name: "Towel Set", price: 12, category: "Bathroom", img: "https://picsum.photos/seed/towelSet/300/300" },
+  { id: 11, name: "Sofa", price: 120, category: "Common Area", img: "https://picsum.photos/seed/sofaLarge/300/300" },
+  { id: 12, name: "Coffee Table", price: 40, category: "Common Area", img: "https://picsum.photos/seed/coffeeTable/300/300" },
+  { id: 13, name: "Books (Box)", price: 10, category: "Misc", img: "https://picsum.photos/seed/booksBox/300/300" },
+  { id: 14, name: "Hangers (20pc)", price: 5, category: "Misc", img: "https://picsum.photos/seed/hangers/300/300" },
+];
+const CATEGORIES = ["All","Kitchen","Bedroom","Bathroom","Common Area","Misc"];
+const CAT_EMOJI = { Kitchen:"🍳", Bedroom:"🛏️", Bathroom:"🚿", "Common Area":"🛋️", Misc:"📦" };
+const COUNTRIES = [
+  { code:"US", flag:"🇺🇸", dial:"+1" },
+  { code:"IN", flag:"🇮🇳", dial:"+91" },
+  { code:"JP", flag:"🇯🇵", dial:"+81" },
+  { code:"GB", flag:"🇬🇧", dial:"+44" },
+  { code:"AU", flag:"🇦🇺", dial:"+61" },
+  { code:"SG", flag:"🇸🇬", dial:"+65" },
+];
+const SELLER_NUMBER = "18782648720";
+
+function CartPanel({ cart, onRemove, onClear, onClose, isOpen }) {
+  const [name, setName] = React.useState("");
+  const [phone, setPhone] = React.useState("");
+  const [notes, setNotes] = React.useState("");
+  const [countryCode, setCountryCode] = React.useState("US");
+  const panelRef = React.useRef(null);
+  const country = COUNTRIES.find(c => c.code === countryCode);
+  const total = cart.reduce((s, i) => s + i.price, 0);
+
+  React.useEffect(() => {
+    const handler = (e) => {
+      if (!isOpen) return;
+      if (panelRef.current && !panelRef.current.contains(e.target)) {
+        const btn = document.getElementById("cart-btn");
+        if (btn && btn.contains(e.target)) return;
+        onClose();
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [isOpen, onClose]);
+
+  const buildMessage = () => {
+    const itemList = cart.map(i => `• ${i.name} – $${i.price}`).join("\n");
+    return `Hi! Moving Out Sale order:\n\n${itemList}\n\nTotal: $${total}\n\nName: ${name}\nMy #: ${country.dial} ${phone}${notes ? `\nNotes: ${notes}` : ""}`;
+  };
+
+  const validate = () => {
+    if (!name.trim() || !phone.trim()) { alert("Please fill in your name and contact number."); return false; }
+    if (cart.length === 0) { alert("Your cart is empty."); return false; }
+    return true;
+  };
+
+  const inp = { width:"100%", border:"2px solid #e8e5dc", borderRadius:8, padding:"9px 12px", fontSize:14, outline:"none", fontFamily:"sans-serif", boxSizing:"border-box" };
+  const lbl = { display:"block", fontWeight:700, fontSize:11, letterSpacing:.8, marginBottom:4, color:"#555" };
+
+  return (
+    <>
+      {isOpen && <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.35)", zIndex:199 }} />}
+      <div ref={panelRef} style={{ position:"fixed", top:0, right:0, height:"100%", width:"min(400px,100vw)", background:"#fff", zIndex:200, transform:isOpen?"translateX(0)":"translateX(100%)", transition:"transform .3s cubic-bezier(.4,0,.2,1)", display:"flex", flexDirection:"column", boxShadow:"-4px 0 24px rgba(0,0,0,0.15)" }}>
+        <div style={{ background:"#F5C842", padding:"16px 20px", display:"flex", justifyContent:"space-between", alignItems:"center", flexShrink:0 }}>
+          <span style={{ fontFamily:"Georgia,serif", fontWeight:900, fontSize:20 }}>🛒 My Cart</span>
+          <div style={{ display:"flex", gap:10, alignItems:"center" }}>
+            <button onClick={onClear} style={{ background:"#2D2A20", color:"#F5C842", border:"none", borderRadius:8, padding:"6px 14px", fontWeight:700, fontSize:12, cursor:"pointer" }}>Clear All</button>
+            <button onClick={onClose} style={{ background:"none", border:"none", fontSize:22, cursor:"pointer", color:"#2D2A20", lineHeight:1 }}>✕</button>
+          </div>
+        </div>
+
+        <div style={{ flex:1, overflowY:"auto", padding:"12px 16px" }}>
+          {cart.length === 0
+            ? <div style={{ textAlign:"center", color:"#bbb", marginTop:48, fontSize:15 }}>Your cart is empty 🛒</div>
+            : cart.map(item => (
+              <div key={item.id} style={{ display:"flex", alignItems:"center", gap:12, padding:"10px 0", borderBottom:"1px solid #f0ece0" }}>
+                <img src={item.img} alt={item.name} style={{ width:52, height:52, borderRadius:8, objectFit:"cover", flexShrink:0 }} />
+                <div style={{ flex:1 }}>
+                  <div style={{ fontWeight:700, fontSize:13 }}>{item.name}</div>
+                  <div style={{ fontWeight:900, fontSize:16 }}>${item.price}</div>
+                </div>
+                <button onClick={() => onRemove(item.id)} style={{ background:"#fee2e2", color:"#e63946", border:"none", borderRadius:"50%", width:28, height:28, fontSize:14, cursor:"pointer", fontWeight:800 }}>✕</button>
+              </div>
+            ))
+          }
+          {cart.length > 0 && (
+            <div style={{ background:"#f9f6ec", borderRadius:10, padding:"12px 14px", margin:"14px 0", display:"flex", justifyContent:"space-between" }}>
+              <span style={{ fontWeight:600, fontSize:14 }}>Estimated Total</span>
+              <span style={{ fontWeight:900, fontSize:20 }}>${total}</span>
+            </div>
+          )}
+
+          <div style={{ marginTop:8 }}>
+            <div style={{ fontWeight:800, fontSize:12, letterSpacing:1, color:"#999", marginBottom:14 }}>YOUR CONTACT DETAILS</div>
+            <label style={lbl}>YOUR NAME *</label>
+            <input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Alex Johnson" style={{ ...inp, marginBottom:12 }} />
+            <label style={lbl}>YOUR CONTACT NUMBER *</label>
+            <div style={{ display:"flex", gap:6, marginBottom:12 }}>
+              <select value={countryCode} onChange={e => setCountryCode(e.target.value)} style={{ border:"2px solid #e8e5dc", borderRadius:8, padding:"8px 6px", fontSize:13, background:"#fff", cursor:"pointer" }}>
+                {COUNTRIES.map(c => <option key={c.code} value={c.code}>{c.flag} {c.dial}</option>)}
+              </select>
+              <input value={phone} onChange={e => setPhone(e.target.value)} placeholder="e.g. 555 123 4567" style={{ ...inp, flex:1 }} />
+            </div>
+            <label style={lbl}>NOTES (OPTIONAL)</label>
+            <textarea value={notes} onChange={e => setNotes(e.target.value)} placeholder="e.g. Available evenings this week" rows={3} style={{ ...inp, marginBottom:16, resize:"vertical" }} />
+
+            <div style={{ display:"flex", gap:10 }}>
+              <a
+                href={`sms:${SELLER_NUMBER}&body=${encodeURIComponent(buildMessage())}`}
+                onClick={e => { if (!validate()) e.preventDefault(); }}
+                style={{ flex:1, display:"block", background:cart.length===0?"#ccc":"#2D2A20", color:cart.length===0?"#888":"#F5C842", borderRadius:10, padding:"15px 0", fontWeight:800, fontSize:15, textAlign:"center", textDecoration:"none" }}
+              >
+                💬 Text
+              </a>
+              <a
+                href={`mailto:a.oharazawa@gmail.com?subject=${encodeURIComponent("Moving Out Sale Order – "+name)}&body=${encodeURIComponent(buildMessage())}`}
+                onClick={e => { if (!validate()) e.preventDefault(); }}
+                style={{ flex:1, display:"block", background:cart.length===0?"#ccc":"#F5C842", color:cart.length===0?"#888":"#2D2A20", borderRadius:10, padding:"15px 0", fontWeight:800, fontSize:15, textAlign:"center", textDecoration:"none" }}
+              >
+                ✉️ Email
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {cart.length > 0 && (
+          <div style={{ borderTop:"2px solid #f0ece0", padding:"12px 20px", background:"#faf9f6", fontSize:13, fontWeight:700, color:"#4a4530", textAlign:"center", flexShrink:0 }}>
+            {cart.length} item{cart.length!==1?"s":""} – Est. <span style={{ color:"#2D2A20", fontSize:16 }}>${total}</span> total
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+function App() {
+  const [cart, setCart] = React.useState([]);
+  const [tab, setTab] = React.useState("All");
+  const [cartOpen, setCartOpen] = React.useState(false);
+  const inCart = id => cart.some(i => i.id === id);
+  const addToCart = React.useCallback(p => setCart(c => c.some(i => i.id === p.id) ? c : [...c, p]), []);
+  const removeFromCart = React.useCallback(id => setCart(c => c.filter(i => i.id !== id)), []);
+  const clearAll = React.useCallback(() => setCart([]), []);
+  const closeCart = React.useCallback(() => setCartOpen(false), []);
+  const visibleCats = tab === "All" ? CATEGORIES.filter(c => c !== "All") : [tab];
+
+  return (
+    <div style={{ fontFamily:"sans-serif", background:"#FAF9F6", minHeight:"100vh", color:"#2D2A20" }}>
+      <div style={{ position:"sticky", top:0, zIndex:100, background:"#F5C842", padding:"12px 24px", display:"flex", justifyContent:"space-between", alignItems:"center", boxShadow:"0 2px 8px rgba(0,0,0,0.12)" }}>
+        <div>
+          <div style={{ fontFamily:"Georgia,serif", fontWeight:900, fontSize:22 }}>Moving Out Sale</div>
+          <div style={{ fontSize:12, color:"#5a5540", marginTop:1 }}>Everything must go – pick up only!</div>
+        </div>
+        <button id="cart-btn" onClick={() => setCartOpen(o => !o)} style={{ position:"relative", background:"#2D2A20", color:"#F5C842", border:"none", borderRadius:10, padding:"9px 20px", fontWeight:700, fontSize:15, cursor:"pointer", display:"flex", alignItems:"center", gap:8 }}>
+          🛒 Cart
+          {cart.length > 0 && <span style={{ position:"absolute", top:-7, right:-7, background:"#e63946", color:"#fff", borderRadius:"50%", width:20, height:20, fontSize:11, fontWeight:800, display:"flex", alignItems:"center", justifyContent:"center" }}>{cart.length}</span>}
+        </button>
+      </div>
+
+      <div style={{ background:"#F5C842", padding:"48px 24px 40px", textAlign:"center" }}>
+        <h1 style={{ fontFamily:"Georgia,serif", fontSize:"clamp(26px,5vw,52px)", fontWeight:900, margin:"0 0 12px", lineHeight:1.1 }}>Find Your New Favourite Thing</h1>
+        <p style={{ fontSize:15, color:"#4a4530", maxWidth:520, margin:"0 auto 24px", lineHeight:1.6 }}>Browse items, add what you want, then text or email me. I'll confirm and we'll sort pick-up!</p>
+        <div style={{ display:"flex", flexWrap:"wrap", gap:10, justifyContent:"center" }}>
+          {["📦 Pick-up Only","💬 Text or Email to Order","🏃 First Come, First Served"].map(b => (
+            <span key={b} style={{ background:"#2D2A20", color:"#F5C842", borderRadius:99, padding:"8px 18px", fontWeight:700, fontSize:13 }}>{b}</span>
+          ))}
+        </div>
+      </div>
+
+      <div style={{ display:"flex", flexWrap:"wrap", gap:8, padding:"24px 24px 0", justifyContent:"center" }}>
+        {CATEGORIES.map(c => (
+          <button key={c} onClick={() => setTab(c)} style={{ background:tab===c?"#F5C842":"#fff", color:"#2D2A20", border:"2px solid #2D2A20", borderRadius:99, padding:"7px 18px", fontWeight:700, fontSize:13, cursor:"pointer" }}>{c}</button>
+        ))}
+      </div>
+
+      <div style={{ padding:"24px" }}>
+        {visibleCats.map(cat => {
+          const items = PRODUCTS.filter(p => p.category === cat);
+          if (!items.length) return null;
+          return (
+            <div key={cat} style={{ marginBottom:36 }}>
+              <h2 style={{ fontFamily:"Georgia,serif", fontSize:22, fontWeight:800, marginBottom:16 }}>{CAT_EMOJI[cat]} {cat}</h2>
+              <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(160px,1fr))", gap:16 }}>
+                {items.map(p => {
+                  const added = inCart(p.id);
+                  return (
+                    <div key={p.id} style={{ background:"#fff", borderRadius:14, overflow:"hidden", border:added?"2.5px solid #22c55e":"2px solid #e8e5dc", boxShadow:"0 2px 8px rgba(0,0,0,0.07)", position:"relative" }}>
+                      {added && <span style={{ position:"absolute", top:8, right:8, background:"#22c55e", color:"#fff", borderRadius:"50%", width:22, height:22, fontSize:13, display:"flex", alignItems:"center", justifyContent:"center", fontWeight:800, zIndex:2 }}>✓</span>}
+                      <img src={p.img} alt={p.name} style={{ width:"100%", aspectRatio:"1/1", objectFit:"cover", display:"block" }} />
+                      <div style={{ padding:"10px 10px 12px" }}>
+                        <div style={{ fontWeight:700, fontSize:13, marginBottom:4, lineHeight:1.3 }}>{p.name}</div>
+                        <div style={{ fontSize:20, fontWeight:900, marginBottom:10 }}>${p.price}</div>
+                        <button onClick={() => addToCart(p)} style={{ width:"100%", background:added?"#22c55e":"#F5C842", color:added?"#fff":"#2D2A20", border:"none", borderRadius:8, padding:"8px 0", fontWeight:700, fontSize:13, cursor:added?"default":"pointer" }}>
+                          {added?"Added! ✓":"+ Add to Cart"}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <CartPanel cart={cart} onRemove={removeFromCart} onClear={clearAll} onClose={closeCart} isOpen={cartOpen} />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
